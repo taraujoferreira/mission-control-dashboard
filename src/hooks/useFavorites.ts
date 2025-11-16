@@ -1,9 +1,14 @@
+// ============================================================================
+// useFavorites – handles favorite launches with localStorage persistence
+// ============================================================================
+
 import { useEffect, useState } from "react";
 import { Launch } from "../types/launch";
 
-const STORAGE_KEY = "mission-control-favorites";
+const STORAGE_KEY = "mission-control-favorites"; // LS key for favorites
 
 export const useFavorites = () => {
+  // load favorites from localStorage (safe parse + SSR guard)
   const [favorites, setFavorites] = useState<Launch[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -14,25 +19,27 @@ export const useFavorites = () => {
     }
   });
 
+  // persist favorites when changed
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
     } catch {
-      // se o localStorage falhar (modo privado, etc.), simplesmente ignoramos
+      // ignore LS failures (private mode / quota issues)
     }
   }, [favorites]);
 
+  // check if launch is favourited
   const isFavorite = (id: string) => {
     return favorites.some((f) => f.id === id);
   };
 
+  // add/remove favorite launch
   const toggleFavorite = (launch: Launch) => {
     setFavorites((prev) => {
       const exists = prev.some((f) => f.id === launch.id);
-      if (exists) {
-        return prev.filter((f) => f.id !== launch.id);
-      }
-      return [...prev, launch];
+      return exists
+        ? prev.filter((f) => f.id !== launch.id)
+        : [...prev, launch];
     });
   };
 

@@ -1,3 +1,7 @@
+// ============================================================================
+// FavoritesPage – shows saved launches in a responsive grid (or empty state)
+// ============================================================================
+
 import { useEffect, useState } from "react";
 import { Launch } from "../types/launch";
 import LaunchCard from "../components/LaunchCard";
@@ -15,16 +19,18 @@ const FavoritesPage: React.FC<FavoritesPageProps> = ({
   toggleFavorite,
   isDark,
 }) => {
+  // theme colors
   const heroBg = isDark ? "#121212" : "#FFFFFF";
   const listBg = isDark ? "#2A2A2A" : "#F0F0F0";
   const textMuted = isDark ? "#9CA3AF" : "#4B5563";
 
-  // breakpoint mobile
+  // mobile breakpoint
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.innerWidth <= 768;
   });
 
+  // resize listener
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -37,7 +43,7 @@ const FavoritesPage: React.FC<FavoritesPageProps> = ({
       {/* HERO */}
       <section
         style={{
-          padding: isMobile ? "32px 16px 24px 16px" : "64px 96px 32px 96px",
+          padding: isMobile ? "32px 16px 24px" : "64px 96px 32px",
           backgroundColor: heroBg,
           height: isMobile ? "auto" : "150px",
         }}
@@ -83,10 +89,10 @@ const FavoritesPage: React.FC<FavoritesPageProps> = ({
           </p>
         </section>
       ) : (
-        /* GRID */
+        // GRID
         <section
           style={{
-            padding: isMobile ? "24px 16px 40px 16px" : "32px 208px 80px 208px",
+            padding: isMobile ? "24px 16px 40px" : "32px 208px 80px",
             backgroundColor: listBg,
           }}
         >
@@ -96,9 +102,7 @@ const FavoritesPage: React.FC<FavoritesPageProps> = ({
               maxWidth: "100%",
               margin: "0 auto",
               display: "grid",
-              gridTemplateColumns: isMobile
-                ? "1fr"
-                : "repeat(3, 1fr)",
+              gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
               columnGap: "16px",
               rowGap: "32px",
               alignItems: "flex-start",

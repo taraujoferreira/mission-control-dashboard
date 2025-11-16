@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+// ============================================================================
+// App – application shell with routing, navbar and light/dark theme
+// ============================================================================
+
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -6,6 +10,7 @@ import {
   Link,
   useLocation,
 } from "react-router-dom";
+
 import LaunchesPage from "./pages/LaunchesPage";
 import FavoritesPage from "./pages/FavoritesPage";
 import RocketsPage from "./pages/RocketPage";
@@ -21,6 +26,7 @@ const THEME_KEY = "mission-control-theme";
 function AppShell() {
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
 
+  // theme state with localStorage + system preference
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     const saved = localStorage.getItem(THEME_KEY);
@@ -32,12 +38,13 @@ function AppShell() {
     return false;
   });
 
-  // 🔹 breakpoint simples para mobile (<= 768px)
+  // simple mobile breakpoint (<= 768px)
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.innerWidth <= 768;
   });
 
+  // listen to window resize for responsive layout
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onResize = () => {
@@ -47,6 +54,7 @@ function AppShell() {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  // sync theme with localStorage and document body
   useEffect(() => {
     if (typeof window === "undefined") return;
     localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
@@ -63,12 +71,13 @@ function AppShell() {
 
   const toggleTheme = () => setIsDark((prev) => !prev);
 
+  // navbar colors
   const navBg = isDark ? "#121212" : "#ffffff";
   const activeColor = isDark ? "#ffffff" : "#000000";
   const inactiveColor = "#9ca3af";
   const barColor = isDark ? "#ffffff" : "#000000";
 
-  const baseLinkStyle: React.CSSProperties = {
+  const baseLinkStyle: CSSProperties = {
     textDecoration: "none",
     fontSize: isMobile ? "0.75rem" : "0.85rem",
     letterSpacing: "0.12em",
@@ -103,6 +112,7 @@ function AppShell() {
             alignItems: "stretch",
           }}
         >
+          {/* Logo */}
           <div
             style={{
               display: "flex",
@@ -116,6 +126,7 @@ function AppShell() {
             )}
           </div>
 
+          {/* Nav links + theme toggle */}
           <div
             style={{
               display: "flex",
@@ -157,6 +168,7 @@ function AppShell() {
               FAVORITES
             </Link>
 
+            {/* ROCKETS */}
             <Link
               to="/rockets"
               style={{
@@ -175,8 +187,7 @@ function AppShell() {
               ROCKETS
             </Link>
 
-
-            {/* ICONE DARK MODE */}
+            {/* DARK MODE TOGGLE */}
             <button
               onClick={toggleTheme}
               style={{
@@ -203,7 +214,7 @@ function AppShell() {
         </div>
       </nav>
 
-      {/* PÁGINAS */}
+      {/* ROUTES */}
       <main
         style={{
           width: "100%",
@@ -233,10 +244,7 @@ function AppShell() {
               />
             }
           />
-          <Route
-            path="/rockets"
-            element={<RocketsPage isDark={isDark} />}
-          />
+          <Route path="/rockets" element={<RocketsPage isDark={isDark} />} />
         </Routes>
       </main>
     </div>

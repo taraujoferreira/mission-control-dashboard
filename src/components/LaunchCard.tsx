@@ -1,16 +1,17 @@
+// ============================================================================
+// LaunchCard – launch summary card with status, favourite toggle and details
+// ============================================================================
+
 import { useState } from "react";
 import { Launch } from "../types/launch";
 import LaunchDetails from "./LaunchDetails";
-
-import { ReactComponent as HeartOutlineLight } from "../assets/icon-fav-outline.svg";
-import { ReactComponent as HeartOutlineDark } from "../assets/icon-fav-outline-dark.svg";
-import { ReactComponent as HeartFilled } from "../assets/icon-fav-filled.svg";
 
 import { ReactComponent as CaretDownLight } from "../assets/icon-caret-down-light.svg";
 import { ReactComponent as CaretDownDark } from "../assets/icon-caret-down-dark.svg";
 import { ReactComponent as CaretUpLight } from "../assets/icon-caret-up-light.svg";
 import { ReactComponent as CaretUpDark } from "../assets/icon-caret-up-dark.svg";
 
+import { Heart } from "lucide-react";
 
 interface LaunchCardProps {
   launch: Launch;
@@ -19,7 +20,7 @@ interface LaunchCardProps {
   isDark: boolean;
 }
 
-const CLOSED_HEIGHT = 240; // altura dos cards fechados (todos iguais)
+const CLOSED_HEIGHT = 240; // fixed height for closed cards
 
 const LaunchCard: React.FC<LaunchCardProps> = ({
   launch,
@@ -27,17 +28,18 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
   onToggleFavorite,
   isDark,
 }) => {
-  const [showDetails, setShowDetails] = useState(false);
-  const [isFooterHover, setIsFooterHover] = useState(false);
+  const [showDetails, setShowDetails] = useState(false); // controls details visibility
+  const [isFooterHover, setIsFooterHover] = useState(false); // footer hover state
 
   const { name, date_utc, success, upcoming } = launch;
 
-  // tipo de estado
+  // resolve status type
   let statusType: "failed" | "successful" | "upcoming" | "unknown" = "unknown";
   if (upcoming) statusType = "upcoming";
   else if (success === true) statusType = "successful";
   else if (success === false) statusType = "failed";
 
+  // label for status badge
   const statusLabel =
     statusType === "failed"
       ? "FAILED"
@@ -47,37 +49,24 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
       ? "UPCOMING"
       : "UNKNOWN";
 
-  // cores exatas das badges do Figma
+  // exact badge colors matching Figma
   const statusStyles =
     statusType === "failed"
-      ? {
-          border: "#E3595C",
-          text: "#E3595C",
-        }
+      ? { border: "#E3595C", text: "#E3595C" }
       : statusType === "successful"
-      ? {
-          border: "#4AAF4A",
-          text: "#4AAF4A",
-        }
+      ? { border: "#4AAF4A", text: "#4AAF4A" }
       : statusType === "upcoming"
-      ? {
-          border: "#EA9935",
-          text: "#EA9935",
-        }
-      : {
-          border: "#E5E7EB",
-          text: "#6B7280",
-          bg: "rgba(107,114,128,0.04)",
-        };
+      ? { border: "#EA9935", text: "#EA9935" }
+      : { border: "#E5E7EB", text: "#6B7280", bg: "rgba(107,114,128,0.04)" };
 
-  const cardBg = isDark ? "#333333" : "#FFFFFF";       // bg dos cards
+  // theme-dependent colors
+  const cardBg = isDark ? "#333333" : "#FFFFFF";
   const cardBorder = isDark ? "#3F3F3F" : "#E5E5E5";
   const textPrimary = isDark ? "#F9FAFB" : "#111827";
   const textSecondary = isDark ? "#D4D4D4" : "#6B7280";
-  const footerBg = isDark ? "#333333" : "#FFFFFF";     // podes manter igual ao card
+  const footerBg = isDark ? "#333333" : "#FFFFFF";
   const footerBgHover = isDark ? "#404040" : "#E5E5E5";
   const dividerColor = isDark ? "#404040" : "#F3F4F6";
-
 
   return (
     <article
@@ -90,7 +79,7 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        height: showDetails ? "auto" : `${CLOSED_HEIGHT}px`, // fechado = altura fixa
+        height: showDetails ? "auto" : `${CLOSED_HEIGHT}px`, // closed = fixed height
       }}
     >
       {/* HEADER */}
@@ -107,7 +96,7 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
             marginBottom: "28px",
           }}
         >
-          {/* badge de estado */}
+          {/* status badge */}
           <div
             style={{
               display: "inline-flex",
@@ -129,7 +118,7 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
             {statusLabel}
           </div>
 
-          {/* coração */}
+          {/* favourite heart */}
           <button
             type="button"
             onClick={() => onToggleFavorite(launch)}
@@ -144,17 +133,16 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
             }
           >
             {isFavorite ? (
-              <HeartFilled style={{ width: 22, height: 22 }} />
+              <Heart color="none" fill="red" width={22} height={22} />
             ) : isDark ? (
-              <HeartOutlineDark style={{ width: 22, height: 22 }} />
+              <Heart width={22} height={22} color="white" />
             ) : (
-              <HeartOutlineLight style={{ width: 22, height: 22 }} />
+              <Heart width={22} height={22} color="black" />
             )}
-
           </button>
         </div>
 
-        {/* nome + data */}
+        {/* title + date */}
         <h2
           style={{
             margin: "0 0 8px 0",
@@ -164,7 +152,7 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
             overflow: "hidden",
             textOverflow: "ellipsis",
             display: "-webkit-box",
-            WebkitLineClamp: 2, // máx 2 linhas -> não rebenta a altura
+            WebkitLineClamp: 2, // limit to 2 lines
             WebkitBoxOrient: "vertical",
           }}
         >
@@ -183,7 +171,7 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
         </p>
       </div>
 
-      {/* DETALHES (caixa cinzenta) */}
+      {/* DETAILS SECTION */}
       {showDetails && (
         <div
           style={{
@@ -230,7 +218,6 @@ const LaunchCard: React.FC<LaunchCardProps> = ({
         ) : (
           <CaretDownLight style={{ width: 10, height: 10 }} />
         )}
-
       </button>
     </article>
   );

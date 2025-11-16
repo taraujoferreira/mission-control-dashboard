@@ -1,3 +1,8 @@
+// ============================================================================
+// RocketDetails – detailed panel for a rocket (specs, performance, links)
+// ============================================================================
+
+import type { CSSProperties } from "react";
 import { Rocket } from "../types/rocket";
 
 interface RocketDetailsProps {
@@ -6,23 +11,26 @@ interface RocketDetailsProps {
 }
 
 const RocketDetails: React.FC<RocketDetailsProps> = ({ rocket, isDark }) => {
+  // theme colors
   const panelBg = isDark ? "#292929" : "#F5F5F5";
   const borderColor = isDark ? "#3C3C3C" : "#E5E5E5";
   const labelColor = isDark ? "#E5E5E5" : "#6B7280";
   const valueColor = isDark ? "#F9FAFB" : "#111827";
   const linkColor = isDark ? "#93C5FD" : "#2563EB";
 
-  const rowStyle: React.CSSProperties = {
+  // row styles
+  const rowStyle: CSSProperties = {
     padding: "12px 16px",
     borderBottom: `1px solid ${borderColor}`,
   };
 
-  const lastRowStyle: React.CSSProperties = {
+  const lastRowStyle: CSSProperties = {
     padding: "12px 16px",
   };
 
-  const mainImage = rocket.flickr_images?.[0];
+  const mainImage = rocket.flickr_images?.[0] ?? null;
 
+  // specs helpers
   const heightMeters = rocket.height?.meters ?? null;
   const diameterMeters = rocket.diameter?.meters ?? null;
   const massKg = rocket.mass?.kg ?? null;
@@ -69,7 +77,7 @@ const RocketDetails: React.FC<RocketDetailsProps> = ({ rocket, isDark }) => {
         </div>
       </div>
 
-      {/* Country & First flight */}
+      {/* Country & first flight */}
       <div style={rowStyle}>
         <div
           style={{
@@ -191,7 +199,7 @@ const RocketDetails: React.FC<RocketDetailsProps> = ({ rocket, isDark }) => {
         </div>
       )}
 
-      {/* Wikipedia */}
+      {/* Wikipedia link */}
       {rocket.wikipedia && (
         <div style={lastRowStyle}>
           <div

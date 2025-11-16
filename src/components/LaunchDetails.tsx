@@ -1,3 +1,7 @@
+// ============================================================================
+// LaunchDetails – detailed info panel for a launch (flight, rocket, region...)
+// ============================================================================
+
 import { Launch } from "../types/launch";
 
 interface LaunchDetailsProps {
@@ -6,20 +10,24 @@ interface LaunchDetailsProps {
 }
 
 const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
+  // basic extracted launch info
   const rocketName = launch.rocket?.name ?? "Unknown rocket";
   const rocketImage = launch.rocket?.flickr_images?.[0];
   const detailsText =
     launch.details ?? "No mission details available for this launch.";
   const region = launch.launchpad?.region ?? "Unknown region";
 
+  // media links
   const { article, webcast, wikipedia } = launch.links || {};
 
+  // theme colors
   const panelBg = isDark ? "#292929" : "#F5F5F5";
   const borderColor = isDark ? "#3C3C3C" : "#E5E5E5";
   const labelColor = isDark ? "#E5E5E5" : "#6B7280";
   const valueColor = isDark ? "#F9FAFB" : "#111827";
   const linkColor = isDark ? "#93C5FD" : "#2563EB";
 
+  // row styles
   const rowStyle = {
     padding: "12px 16px",
     borderBottom: `1px solid ${borderColor}`,
@@ -51,12 +59,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
         >
           Flight number
         </div>
-        <div
-          style={{
-            fontSize: "14px",
-            color: valueColor,
-          }}
-        >
+        <div style={{ fontSize: "14px", color: valueColor }}>
           {launch.flight_number ?? "-"}
         </div>
       </div>
@@ -73,14 +76,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
         >
           Rocket name
         </div>
-        <div
-          style={{
-            fontSize: "14px",
-            color: valueColor,
-          }}
-        >
-          {rocketName}
-        </div>
+        <div style={{ fontSize: "14px", color: valueColor }}>{rocketName}</div>
       </div>
 
       {/* Mission details */}
@@ -95,14 +91,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
         >
           Mission details
         </div>
-        <div
-          style={{
-            fontSize: "14px",
-            color: valueColor,
-          }}
-        >
-          {detailsText}
-        </div>
+        <div style={{ fontSize: "14px", color: valueColor }}>{detailsText}</div>
       </div>
 
       {/* Region */}
@@ -117,17 +106,10 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
         >
           Region
         </div>
-        <div
-          style={{
-            fontSize: "14px",
-            color: valueColor,
-          }}
-        >
-          {region}
-        </div>
+        <div style={{ fontSize: "14px", color: valueColor }}>{region}</div>
       </div>
 
-      {/* Image */}
+      {/* Rocket image */}
       {rocketImage && (
         <div style={rowStyle}>
           <div
@@ -152,7 +134,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
         </div>
       )}
 
-      {/* Links */}
+      {/* Media links */}
       {(article || webcast || wikipedia) && (
         <div style={lastRowStyle}>
           <div
@@ -165,6 +147,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
           >
             Links to media
           </div>
+
           <div
             style={{
               display: "flex",
@@ -183,6 +166,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
                 Youtube webcast
               </a>
             )}
+
             {article && (
               <a
                 href={article}
@@ -193,6 +177,7 @@ const LaunchDetails: React.FC<LaunchDetailsProps> = ({ launch, isDark }) => {
                 Article
               </a>
             )}
+
             {wikipedia && (
               <a
                 href={wikipedia}

@@ -1,3 +1,7 @@
+// ============================================================================
+// LaunchesPage – main launches listing with search, filter and infinite scroll
+// ============================================================================
+
 import { useEffect, useRef, useState, ChangeEvent } from "react";
 import { fetchLaunches, StatusFilter } from "../api/spacex";
 import { Launch } from "../types/launch";
@@ -20,34 +24,40 @@ interface LaunchesPageProps {
 }
 
 const LaunchesPage: React.FC<LaunchesPageProps> = ({
-  favorites,
+  favorites, // not used yet but kept for future use / parity
   isFavorite,
   toggleFavorite,
   isDark,
 }) => {
+  // data + loading state
   const [launches, setLaunches] = useState<Launch[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [totalLaunches, setTotalLaunches] = useState(0);
 
+  // pagination state
   const [page, setPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
 
+  // filters state
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
 
+  // status dropdown UI state
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [hoveredStatus, setHoveredStatus] = useState<StatusFilter | null>(null);
 
+  // sentinel for infinite scroll
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
-  // 🔹 breakpoint mobile
+  // mobile breakpoint
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.innerWidth <= 768;
   });
 
+  // listen to window resize
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -55,6 +65,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  // fetch launches when page/search/status change
   useEffect(() => {
     let cancelled = false;
 
@@ -82,6 +93,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
     };
   }, [page, search, status]);
 
+  // infinite scroll observer
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
@@ -104,18 +116,21 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
     return () => observer.disconnect();
   }, [hasNextPage, loading]);
 
+  // search input handler
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
     setPage(1);
     setLaunches([]);
   };
 
+  // status change handler
   const handleStatusChange = (newStatus: StatusFilter) => {
     setStatus(newStatus);
     setPage(1);
     setLaunches([]);
   };
 
+  // labels for status button
   const statusLabelMap: Record<StatusFilter, string> = {
     all: "Status",
     success: "Successful",
@@ -123,6 +138,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
     upcoming: "Upcoming",
   };
 
+  // options for dropdown
   const statusOptions: { value: StatusFilter; label: string }[] = [
     { value: "all", label: "All statuses" },
     { value: "success", label: "Successful" },
@@ -130,14 +146,15 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
     { value: "upcoming", label: "Upcoming" },
   ];
 
+  // shared colors
   const textMuted = isDark ? "#9ca3af" : "#6b7280";
+  const filterBandBg = isDark ? "#2A2A2A" : "#F0F0F0";
+  const listBg = isDark ? "#2A2A2A" : "#F0F0F0";
 
+  // loading flags
   const isInitialLoading =
     loading && page === 1 && launches.length === 0 && !error;
   const isLoadingMore = loading && page > 1;
-
-  const filterBandBg = isDark ? "#2A2A2A" : "#F0F0F0";
-  const listBg = isDark ? "#2A2A2A" : "#F0F0F0";
 
   return (
     <>
@@ -145,7 +162,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
       <section
         style={{
           height: isMobile ? "auto" : "150px",
-          padding: isMobile ? "32px 16px 32px 16px" : "64px 96px 80px 96px",
+          padding: isMobile ? "32px 16px 32px" : "64px 96px 80px",
           display: "flex",
           flexDirection: isMobile ? "column" : "row",
           justifyContent: "space-between",
@@ -178,7 +195,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
           </p>
         </div>
 
-        {/* Bloco 205 TOTAL LAUNCHES */}
+        {/* TOTAL LAUNCHES block */}
         <div
           style={{
             width: isMobile ? "100%" : "304px",
@@ -188,7 +205,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
             gap: "24px",
           }}
         >
-          {/* Linha vertical */}
+          {/* blue vertical line */}
           <div
             style={{
               width: "1px",
@@ -210,7 +227,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
             />
           </div>
 
-          {/* Número */}
+          {/* number */}
           <div
             style={{
               width: "138px",
@@ -228,7 +245,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
             {totalLaunches}
           </div>
 
-          {/* Label */}
+          {/* label */}
           <div
             style={{
               width: "117px",
@@ -254,7 +271,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
       <section
         style={{
           backgroundColor: filterBandBg,
-          padding: isMobile ? "24px 16px 16px 16px" : "40px 96px 16px 96px",
+          padding: isMobile ? "24px 16px 16px" : "40px 96px 16px",
           borderBottom: `1px solid ${isDark ? "#3C3C3C" : "#E3E3E3"}`,
         }}
       >
@@ -325,6 +342,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
                   outline: "none",
                 }}
               />
+
               {search && (
                 <button
                   type="button"
@@ -350,7 +368,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
               )}
             </div>
 
-            {/* Status dropdown custom */}
+            {/* Status dropdown */}
             <div
               style={{
                 width: isMobile ? "100%" : "99px",
@@ -360,7 +378,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
               tabIndex={0}
               onBlur={() => setIsStatusOpen(false)}
             >
-              {/* Botão principal */}
+              {/* main button */}
               <button
                 type="button"
                 onClick={() => setIsStatusOpen((prev) => !prev)}
@@ -394,7 +412,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
                 )}
               </button>
 
-              {/* Menu de opções */}
+              {/* options menu */}
               {isStatusOpen && (
                 <div
                   style={{
@@ -469,7 +487,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
         </div>
       </section>
 
-      {/* ERRO */}
+      {/* ERROR STATE */}
       {error && (
         <div
           style={{
@@ -482,7 +500,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
         </div>
       )}
 
-      {/* LOADING INICIAL */}
+      {/* INITIAL LOADING */}
       {isInitialLoading && !error && (
         <div
           style={{
@@ -522,7 +540,7 @@ const LaunchesPage: React.FC<LaunchesPageProps> = ({
         <>
           <section
             style={{
-              padding: isMobile ? "24px 16px 40px 16px" : "32px 208px 80px 208px",
+              padding: isMobile ? "24px 16px 40px" : "32px 208px 80px",
               backgroundColor: listBg,
             }}
           >

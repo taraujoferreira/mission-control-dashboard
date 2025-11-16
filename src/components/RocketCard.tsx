@@ -1,3 +1,7 @@
+// ============================================================================
+// RocketCard – rocket summary card with status and expandable details
+// ============================================================================
+
 import { useState } from "react";
 import { Rocket } from "../types/rocket";
 import RocketDetails from "./RocketDetails";
@@ -12,13 +16,13 @@ interface RocketCardProps {
   isDark: boolean;
 }
 
-const CLOSED_HEIGHT = 240; // mesma altura fechada que os LaunchCards
+const CLOSED_HEIGHT = 240; // same closed height as LaunchCard
 
 const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
-  const [showDetails, setShowDetails] = useState(false);
-  const [isFooterHover, setIsFooterHover] = useState(false);
+  const [showDetails, setShowDetails] = useState(false); // controls details visibility
+  const [isFooterHover, setIsFooterHover] = useState(false); // footer hover state
 
-  // mesmas cores que o LaunchCard
+  // theme-dependent colors (aligned with LaunchCard)
   const cardBg = isDark ? "#333333" : "#FFFFFF";
   const cardBorder = isDark ? "#3F3F3F" : "#E5E5E5";
   const textPrimary = isDark ? "#F9FAFB" : "#111827";
@@ -27,7 +31,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
   const footerBgHover = isDark ? "#404040" : "#E5E5E5";
   const dividerColor = isDark ? "#404040" : "#F3F4F6";
 
-  // badge ACTIVE / RETIRED no mesmo estilo das badges de status
+  // badge ACTIVE / RETIRED (same style as launch status badge)
   const statusStyles = rocket.active
     ? {
         border: "#4AAF4A",
@@ -40,7 +44,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
         label: "RETIRED",
       };
 
-  const mainImage = rocket.flickr_images?.[0] ?? null;
+  const mainImage = rocket.flickr_images?.[0] ?? null; // first rocket image as thumb
 
   return (
     <article
@@ -53,7 +57,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        height: showDetails ? "auto" : `${CLOSED_HEIGHT}px`, // fechado = altura fixa, igual aos launches
+        height: showDetails ? "auto" : `${CLOSED_HEIGHT}px`, // closed = fixed height
       }}
     >
       {/* HEADER */}
@@ -70,7 +74,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
             marginBottom: "28px",
           }}
         >
-          {/* badge ACTIVE / RETIRED */}
+          {/* ACTIVE / RETIRED badge */}
           <div
             style={{
               display: "inline-flex",
@@ -91,7 +95,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
             {statusStyles.label}
           </div>
 
-          {/* thumb opcional (imagem do rocket) */}
+          {/* optional rocket thumbnail */}
           {mainImage && (
             <div
               style={{
@@ -116,7 +120,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
           )}
         </div>
 
-        {/* nome + first flight */}
+        {/* name + first flight */}
         <h2
           style={{
             margin: "0 0 8px 0",
@@ -126,7 +130,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
             overflow: "hidden",
             textOverflow: "ellipsis",
             display: "-webkit-box",
-            WebkitLineClamp: 2, // 2 linhas máx como nos launches
+            WebkitLineClamp: 2, // max 2 lines
             WebkitBoxOrient: "vertical",
           }}
         >
@@ -147,7 +151,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
         </p>
       </div>
 
-      {/* DETALHES (caixa cinzenta, igual ao LaunchDetails em estilo) */}
+      {/* DETAILS (panel styled like LaunchDetails) */}
       {showDetails && (
         <div
           style={{
@@ -158,7 +162,7 @@ const RocketCard: React.FC<RocketCardProps> = ({ rocket, isDark }) => {
         </div>
       )}
 
-      {/* FOOTER – MORE/LESS DETAILS (igual aos launches) */}
+      {/* FOOTER – MORE/LESS DETAILS */}
       <button
         type="button"
         onClick={() => setShowDetails((prev) => !prev)}

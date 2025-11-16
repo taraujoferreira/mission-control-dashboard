@@ -1,4 +1,7 @@
-// src/pages/RocketsPage.tsx
+// ============================================================================
+// RocketPage – rockets listing with search and responsive grid
+// ============================================================================
+
 import { useEffect, useState, ChangeEvent } from "react";
 import { fetchRockets } from "../api/spacex";
 import { Rocket } from "../types/rocket";
@@ -14,16 +17,19 @@ interface RocketsPageProps {
 }
 
 const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
+  // data + UI state
   const [rockets, setRockets] = useState<Rocket[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // mobile breakpoint
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.innerWidth <= 768;
   });
 
+  // listen to window resize
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -31,6 +37,7 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  // fetch rockets on search change
   useEffect(() => {
     let cancelled = false;
 
@@ -53,10 +60,12 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
     };
   }, [search]);
 
+  // search handler
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
   };
 
+  // theme colors
   const bg = isDark ? "#2A2A2A" : "#F0F0F0";
   const heroBg = isDark ? "#121212" : "#FFFFFF";
   const textMuted = isDark ? "#9CA3AF" : "#4B5563";
@@ -66,7 +75,7 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
       {/* HERO */}
       <section
         style={{
-          padding: isMobile ? "32px 16px 24px 16px" : "64px 96px 32px 96px",
+          padding: isMobile ? "32px 16px 24px" : "64px 96px 32px",
           backgroundColor: heroBg,
           height: isMobile ? "auto" : "150px",
         }}
@@ -97,7 +106,7 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
       <section
         style={{
           backgroundColor: isDark ? "#2A2A2A" : "#F0F0F0",
-          padding: isMobile ? "24px 16px 16px 16px" : "24px 96px 16px 96px",
+          padding: isMobile ? "24px 16px 16px" : "24px 96px 16px",
           borderBottom: `1px solid ${isDark ? "#3C3C3C" : "#E3E3E3"}`,
         }}
       >
@@ -160,7 +169,7 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
         </div>
       </section>
 
-      {/* ESTADOS: ERRO / LOADING / EMPTY / LISTA */}
+      {/* ERROR / LOADING / EMPTY / LIST */}
       {error && (
         <section
           style={{
@@ -209,7 +218,7 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
       {!loading && !error && rockets.length > 0 && (
         <section
           style={{
-            padding: isMobile ? "24px 16px 40px 16px" : "32px 208px 80px 208px",
+            padding: isMobile ? "24px 16px 40px" : "32px 208px 80px",
             backgroundColor: bg,
           }}
         >
@@ -228,11 +237,7 @@ const RocketsPage: React.FC<RocketsPageProps> = ({ isDark }) => {
             }}
           >
             {rockets.map((rocket) => (
-              <RocketCard
-                key={rocket.id}
-                rocket={rocket}
-                isDark={isDark}
-              />
+              <RocketCard key={rocket.id} rocket={rocket} isDark={isDark} />
             ))}
           </div>
         </section>

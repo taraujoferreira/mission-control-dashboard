@@ -1,6 +1,9 @@
-// src/api/spacex.ts
 import { Launch } from "../types/launch";
 import { Rocket } from "../types/rocket";
+
+// ============================================================================
+// =                                Types                                      =
+// ============================================================================
 
 export type StatusFilter = "all" | "success" | "failure" | "upcoming";
 
@@ -12,33 +15,47 @@ export interface LaunchQueryResponse {
   hasNextPage: boolean;
 }
 
+// ============================================================================
+// =                              API ENDPOINTS                                =
+// ============================================================================
+
 const LAUNCHES_API_URL = "https://api.spacexdata.com/v5/launches/query";
 const ROCKETS_API_URL = "https://api.spacexdata.com/v4/rockets";
+
+// ============================================================================
+// =                        fetchLaunches (POST /query)                        =
+// ============================================================================
+// Fetches paginated launch data using the v5 SpaceX query endpoint.
+// Supports:
+//  - text search
+//  - status filter (success, failure, upcoming)
+//  - pagination (30 items/page)
+//  - population of rocket & launchpad data
+// ============================================================================
 
 export async function fetchLaunches(
   page: number,
   search: string,
   status: StatusFilter
 ): Promise<LaunchQueryResponse> {
-  const query: any = {};
+  const query: Record<string, any> = {};
 
+  // ---------------------------- Search filter -------------------------------
   if (search) {
     query.name = { $regex: search, $options: "i" };
   }
 
-  if (status === "success") {
-    query.success = true;
-  } else if (status === "failure") {
-    query.success = false;
-  } else if (status === "upcoming") {
-    query.upcoming = true;
-  }
+  // ---------------------------- Status filter -------------------------------
+  if (status === "success") query.success = true;
+  else if (status === "failure") query.success = false;
+  else if (status === "upcoming") query.upcoming = true;
 
+  // ---------------------------- Query body ----------------------------------
   const body = {
     query,
     options: {
       page,
-      limit: 30, // máximo 30 launches por página, como pede o enunciado
+      limit: 30,              
       sort: { date_utc: "desc" },
       populate: [
         { path: "rocket", select: ["name", "flickr_images"] },
@@ -47,6 +64,7 @@ export async function fetchLaunches(
     },
   };
 
+  // ---------------------------- Perform request -----------------------------
   const res = await fetch(LAUNCHES_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -60,10 +78,10 @@ export async function fetchLaunches(
   return res.json();
 }
 
-/**
- * GET /v4/rockets
- * Busca todos os rockets e aplica filtro por nome no frontend.
- */
+// ============================================================================
+// =                                 fetchRockets                             =
+// ============================================================================
+
 export async function fetchRockets(search: string): Promise<Rocket[]> {
   const res = await fetch(ROCKETS_API_URL);
 
@@ -73,6 +91,7 @@ export async function fetchRockets(search: string): Promise<Rocket[]> {
 
   const data: Rocket[] = await res.json();
 
+  // ---------------------------- Search filter -------------------------------
   const trimmed = search.trim().toLowerCase();
   if (!trimmed) return data;
 
